@@ -1,30 +1,29 @@
 "use client"
-import { time } from 'console';
-import { useParams } from 'next/navigation'
+import { useParams } from 'next/navigation';
 import { useState } from 'react';
 
 const formatTimeLeft = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
   const secs = seconds % 60;
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-} 
+}
 
 const page = () => {
   const params = useParams()
-  const roomid =typeof params.roomid === "string" ? params.roomid : ""; 
+  const roomid = typeof params.roomid === "string" ? params.roomid : "";
   const [copyStatus, setCopyStatus] = useState("Copy");
-  const [timeLeft, setTimeLeft] = useState<number | null>(null); 
-  
+  const [timeLeft, setTimeLeft] = useState<number | null>(null);
+
   const copyLink = () => {
-    const url=window.location.href;
+    const url = window.location.href;
     navigator.clipboard.writeText(url)
     setCopyStatus("Copied!")
     setTimeout(() => setCopyStatus("Copy"), 2000);
   }
 
   return (
-      <main className="flex flex-col h-screen max-h-screen overflow-hidden">
-        <header className="border-b border-zinc-800 p-4 flex items-center justify-between bg-zinc-900/30">
+    <main className="flex flex-col h-screen max-h-screen overflow-hidden">
+      <header className="border-b border-zinc-800 p-4 flex items-center justify-between bg-zinc-900/30">
         <div className="flex items-center gap-4">
           <div className="flex flex-col">
             <span className="text-xs text-slate-300 uppercase">
@@ -36,7 +35,7 @@ const page = () => {
               </span>
               <button className="text-[10px] bg-black/20 border border-gray-800 hover:bg-zinc-700 px-2 py-0.5 rounded text-zinc-400 hover:text-zinc-200 transition-colors" onClick={copyLink}>
                 {copyStatus}
-              </button>                       
+              </button>
             </div>
           </div>
           <div className="h-8 w-px bg-zinc-800" />
@@ -44,9 +43,9 @@ const page = () => {
             <span className="text-xs text-slate-300 uppercase">
               Self-Destruct
             </span>
-            <span className={`text-sm font-bold flex items-center gap-2 ${timeLeft !==null && timeLeft < 60 ? 
+            <span className={`text-sm font-bold flex items-center gap-2 ${timeLeft !== null && timeLeft < 60 ?
               "text-red-500" : "text-emerald-500"}`}>
-                {timeLeft !== null ? formatTimeLeft(timeLeft) : "--:--"}
+              {timeLeft !== null ? formatTimeLeft(timeLeft) : "--:--"}
             </span>
           </div>
         </div>
@@ -56,10 +55,10 @@ const page = () => {
           </span>
           Delete Room
         </button>
-        </header>
-        
-      </main>
-    )
+      </header>
+
+    </main>
+  )
 }
 
 export default page

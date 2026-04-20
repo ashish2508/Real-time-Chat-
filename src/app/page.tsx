@@ -31,16 +31,15 @@ export default function Home() {
     main();
   }, [])
 
-  const { mutate: createRoom } = useMutation({
+  const { mutate: createRoom, isPending } = useMutation({
     mutationFn: async () => {
       const res = await client.room.create.post();
-      
+
       if (res.status === 200) {
         router.push(`/room/${res.data?.roomid}`);
       }
-
     },
-  })
+  });
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center p-4 ">
@@ -60,8 +59,12 @@ export default function Home() {
                 </div>
               </div>
             </div>
-            <button onClick={() => createRoom()} className="w-full bg-zinc-100 text-black p-3 text-sm font-bold hover:bg-zinc-50 hover:text-black transition-colors mt-2 cursor-pointer disabled:opacity-50" >
-              CREATE SECURE ROOM
+            <button
+              onClick={() => createRoom()}
+              disabled={isPending}
+              className="w-full bg-zinc-100 text-black p-3 text-sm font-bold hover:bg-zinc-50 transition-colors mt-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isPending ? "Creating..." : "CREATE SECURE ROOM"}
             </button>
           </div>
         </div>

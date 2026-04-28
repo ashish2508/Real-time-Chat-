@@ -75,6 +75,7 @@ const page = () => {
             <input type="text" autoFocus placeholder="Type your message..." className="w-full bg-black text-zinc-100 placeholder:text-zinc-700
           placeholder:p-6 border border-zinc-800 focus:outline-none py-4 transition-colors pl-8 focus:border-zinc-700 pr-8 text-sm" />
           </div>
+            <button className="bg-stone-700/20 hover:bg-stone-900/60 text-emerald-700 border border-zinc-400 hover:text-slate-400/50 px-6 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor pointer">SEND</button>  
         </div>
       </div>
     </main>

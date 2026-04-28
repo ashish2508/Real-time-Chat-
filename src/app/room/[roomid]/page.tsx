@@ -30,10 +30,19 @@ const page = () => {
               Room ID
             </span>
             <div className="flex items-center gap-2">
-              <span className="font-bold text-emerald-500">
-                {roomid}
-              </span>
-              <button className="text-[10px] bg-black/20 border border-gray-800 hover:bg-zinc-700 px-2 py-0.5 rounded text-zinc-400 hover:text-zinc-200 transition-colors" onClick={copyLink}>
+              <div className="group inline-block cursor-pointer">
+                <span className="font-bold text-emerald-500 group-hover:hidden">
+                  Hover to reveal
+                </span>
+                <span className="font-bold text-emerald-500 hidden group-hover:inline">
+                  {roomid}
+                </span>
+              </div>
+
+              <button
+                className="text-[10px] bg-black/20 border border-gray-800 hover:bg-zinc-700 px-2 py-0.5 rounded text-zinc-400 hover:text-zinc-200 transition-colors"
+                onClick={copyLink}
+              >
                 {copyStatus}
               </button>
             </div>
@@ -56,7 +65,18 @@ const page = () => {
           Delete Room
         </button>
       </header>
+      <div className="flex-1 overflow-auto p-4 space-y-4 scrollbar-thin">
 
+      </div>
+      <div className="p-4 border-t border-zinc-800 bg-zinc-900/30">
+        <div className="flex gap-4">
+          <div className="flex-1 relative group">
+            <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-emerald-500 font-black animate-pulse">{"-}"}</span>
+            <input type="text" autoFocus placeholder="Type your message..." className="w-full bg-black text-zinc-100 placeholder:text-zinc-700
+          placeholder:p-6 border border-zinc-800 focus:outline-none py-4 transition-colors pl-8 focus:border-zinc-700 pr-8 text-sm" />
+          </div>
+        </div>
+      </div>
     </main>
   )
 }

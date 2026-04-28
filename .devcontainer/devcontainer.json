@@ -1,0 +1,23 @@
+{
+  "name": "Next.js + Bun",
+  "build": { "dockerfile": "Dockerfile" },
+
+  "postCreateCommand": "bun install",
+
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": {
+      "label": "Next.js App",
+      "onAutoForward": "openBrowser"
+    }
+  },
+
+  "containerEnv": {
+    "NODE_ENV": "development"
+  },
+
+  "remoteEnv": {
+    "UPSTASH_REDIS_REST_URL": "${localEnv:UPSTASH_REDIS_REST_URL}",
+    "UPSTASH_REDIS_REST_TOKEN": "${localEnv:UPSTASH_REDIS_REST_TOKEN}"
+  }
+}

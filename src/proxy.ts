@@ -25,6 +25,10 @@ export const proxy = async (req: NextRequest) => {
     return NextResponse.next()
   }
   
+  if (meta.connected.length >= 2) {
+    return NextResponse.redirect(new URL("/?error=room_full", req.url))
+  }
+  
   const response= NextResponse.next()
   const token=nanoid()
   response.cookies.set("x-auth-token", token, 

@@ -1,6 +1,6 @@
 "use client"
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 const formatTimeLeft = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -11,6 +11,9 @@ const formatTimeLeft = (seconds: number) => {
 const page = () => {
   const params = useParams()
   const roomid = typeof params.roomid === "string" ? params.roomid : "";
+  const [input, setInput] = useState("");
+  const inputRef=useRef<HTMLInputElement | null>(null)
+  
   const [copyStatus, setCopyStatus] = useState("Copy");
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
 
@@ -72,7 +75,15 @@ const page = () => {
         <div className="flex gap-4">
           <div className="flex-1 relative group">
             <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-emerald-500 font-black animate-pulse">{"-}"}</span>
-            <input type="text" autoFocus placeholder="Type your message..." className="w-full bg-black text-zinc-100 placeholder:text-zinc-700
+            <input type="text" autoFocus placeholder="Type your message..." 
+            value={input} onChange={(e)=> setInput(e.target.value)}
+            onKeyDown={(e)=>{
+              //send message
+              if (e.key === "Enter" && input.trim()) {
+                inputRef.current?.focus();
+              }
+            }}
+            className="w-full bg-black text-zinc-100 placeholder:text-zinc-700
           placeholder:p-6 border border-zinc-800 focus:outline-none py-4 transition-colors pl-8 focus:border-zinc-700 pr-8 text-sm" />
           </div>
             <button className="bg-stone-700/20 hover:bg-stone-900/60 text-emerald-700 border border-zinc-400 hover:text-slate-400/50 px-6 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor pointer">SEND</button>  
@@ -81,5 +92,4 @@ const page = () => {
     </main>
   )
 }
-
 export default page

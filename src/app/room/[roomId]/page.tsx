@@ -1,4 +1,5 @@
 "use client"
+import { useUsername } from '@/hooks/use-username';
 import { client } from '@/lib/client';
 import { useMutation } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
@@ -10,19 +11,25 @@ const formatTimeLeft = (seconds: number) => {
   return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
 }
 
-const page = () => {
+const Page = () => {
   const params = useParams()
-  const roomId = typeof params.roomId === "string" ? params.roomId : "";
+  const roomId = params.roomId as string;
+
+  if (!roomId) throw new Error("Missing roomId");
+
+  const { username } = useUsername()
+
   const [input, setInput] = useState("");
-  const inputRef=useRef<HTMLInputElement | null>(null)
-  
+  const inputRef = useRef<HTMLInputElement | null>(null)
+
   const [copyStatus, setCopyStatus] = useState("Copy");
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
-  
-  const {mutate:sendMessage}=useMutation({
-    mutationFn: async({text}:{text:string})=>{
+
+  const { mutate: sendMessage, isPending } = useMutation({
+    mutationFn: async ({ text }: { text: string }) => {
       await client.messages.post({
-        sender:username,text},{query:{roomId}})
+        sender: username, text
+      }, { query: { roomId } })
     },
   })
 
@@ -38,22 +45,12 @@ const page = () => {
       <header className="border-b border-zinc-800 p-4 flex items-center justify-between bg-zinc-900/30">
         <div className="flex items-center gap-4">
           <div className="flex flex-col">
-            <span className="text-xs text-slate-300 uppercase">
-              Room ID
-            </span>
+            <span className="text-xs text-zinc-500 uppercase">Room ID</span>
             <div className="flex items-center gap-2">
-              <div className="group inline-block cursor-pointer">
-                <span className="font-bold text-emerald-500 group-hover:hidden">
-                  Hover to reveal
-                </span>
-                <span className="font-bold text-emerald-500 hidden group-hover:inline">
-                  {roomId}
-                </span>
-              </div>
-
+              <span className="font-bold text-green-500 truncate">{roomId.slice(0, 10) + "..."}</span>
               <button
-                className="text-[10px] bg-black/20 border border-gray-800 hover:bg-zinc-700 px-2 py-0.5 rounded text-zinc-400 hover:text-zinc-200 transition-colors"
                 onClick={copyLink}
+                className="text-[10px] bg-zinc-800 hover:bg-zinc-700 px-2 py-0.5 rounded text-zinc-400 hover:text-zinc-200 transition-colors"
               >
                 {copyStatus}
               </button>
@@ -84,21 +81,29 @@ const page = () => {
         <div className="flex gap-4">
           <div className="flex-1 relative group">
             <span className="absolute left-2 top-1/2 transform -translate-y-1/2 text-emerald-500 font-black animate-pulse">{"-}"}</span>
-            <input type="text" autoFocus placeholder="Type your message..." 
-            value={input} onChange={(e)=> setInput(e.target.value)}
-            onKeyDown={(e)=>{
-              //send message
-              if (e.key === "Enter" && input.trim()) {
-                inputRef.current?.focus();
-              }
-            }}
-            className="w-full bg-black text-zinc-100 placeholder:text-zinc-700
-          placeholder:p-6 border border-zinc-800 focus:outline-none py-4 transition-colors pl-8 focus:border-zinc-700 pr-8 text-sm" />
+            <input type="text" autoFocus placeholder="Type your message..."
+              value={input} onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                //send message
+                if (e.key === "Enter" && input.trim()) {
+                  sendMessage({ text: input })
+                  inputRef.current?.focus();
+                }
+              }}
+              className={`w-full bg-black text-zinc-100 placeholder:text-zinc-700 
+placeholder:p-6 border border-zinc-800 focus:outline-none py-4 
+transition-colors pl-8 focus:border-zinc-700 pr-8 text-sm`} />
           </div>
-            <button className="bg-stone-700/20 hover:bg-stone-900/60 text-emerald-700 border border-zinc-400 hover:text-slate-400/50 px-6 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor pointer">SEND</button>  
+          <button
+            onClick={() => {
+              sendMessage({ text: input })
+              inputRef.current?.focus()
+            }}
+            disabled={!input.trim() || isPending}
+            className="bg-stone-700/20 hover:bg-stone-900/60 text-emerald-700 border border-zinc-400 hover:text-slate-400/50 px-6 text-sm font-bold transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor pointer">SEND</button>
         </div>
       </div>
     </main>
   )
 }
-export default page
+export default Page

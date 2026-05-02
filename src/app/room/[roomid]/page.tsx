@@ -1,4 +1,6 @@
 "use client"
+import { client } from '@/lib/client';
+import { useMutation } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
@@ -10,12 +12,19 @@ const formatTimeLeft = (seconds: number) => {
 
 const page = () => {
   const params = useParams()
-  const roomid = typeof params.roomid === "string" ? params.roomid : "";
+  const roomId = typeof params.roomId === "string" ? params.roomId : "";
   const [input, setInput] = useState("");
   const inputRef=useRef<HTMLInputElement | null>(null)
   
   const [copyStatus, setCopyStatus] = useState("Copy");
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  
+  const {mutate:sendMessage}=useMutation({
+    mutationFn: async({text}:{text:string})=>{
+      await client.messages.post({
+        sender:username,text},{query:{roomId}})
+    },
+  })
 
   const copyLink = () => {
     const url = window.location.href;
@@ -38,7 +47,7 @@ const page = () => {
                   Hover to reveal
                 </span>
                 <span className="font-bold text-emerald-500 hidden group-hover:inline">
-                  {roomid}
+                  {roomId}
                 </span>
               </div>
 

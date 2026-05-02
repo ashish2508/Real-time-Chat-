@@ -1,3 +1,4 @@
+import { Message, realtime } from "@/lib/realtime";
 import { redis } from "@/lib/redis";
 import { Elysia } from "elysia";
 import { nanoid } from "nanoid";
@@ -5,49 +6,103 @@ import z from "zod";
 import { authMiddleware } from "./auth";
 const ROOM_TTL_SECONDS = 60 * 10
 
-const rooms = new Elysia({ prefix: "/room" }).post("/create", async ({ request }) => {
-  const ip = request.headers.get("x-forwarded-for") ?? "unknown";
+const rooms = new Elysia({ prefix: "/room" })
+  .post("/create", async () => {
+    const roomId = nanoid()
 
-  const lockKey = `lock:create:${ip}`;
-  const isLocked = await redis.get(lockKey);
+    await redis.hset(`meta:${roomId}`, {
+      connected: [],
+      createdAt: Date.now(),
+    })
 
-  if (isLocked) {
-    return { error: "Too many requests" };
-  }
+    await redis.expire(`meta:${roomId}`, ROOM_TTL_SECONDS)
 
-  await redis.set(lockKey, "1", { ex: 2 });
-  const roomid = nanoid();
+    return { roomId }
+  })
+  .use(authMiddleware)
+  .get(
+    "/ttl",
+    async ({ auth }) => {
+      const ttl = await redis.ttl(`meta:${auth.roomId}`)
+      return { ttl: ttl > 0 ? ttl : 0 }
+    },
+    { query: z.object({ roomId: z.string() }) }
+  )
+  .delete(
+    "/",
+    async ({ auth }) => {
+      const roomId = auth.roomId
+      if (!roomId) throw new Error("Missing roomId")
 
-  await redis.hset(`meta:${roomid}`, {
-    connected: [],
-    createdAt: Date.now(),
-  });
+      await realtime
+        .channel(roomId)
+        .emit("chat.destroy", { isDestroyed: true })
 
-  await redis.expire(`meta:${roomid}`, ROOM_TTL_SECONDS);
+      await redis.del(
+        roomId,
+        `meta:${roomId}`,
+        `messages:${roomId}`
+      )
 
-  return { roomid };
-});
+      return { success: true }
+    },
+    {
+      query: z.object({ roomId: z.string() })
+    }
+  )
 
 const messages = new Elysia({ prefix: "/messages" })
   .use(authMiddleware)
+
   .post("/", async ({ auth, body }) => {
     const { sender, text } = body
-    const roomExists= await redis.exists(`meta:${auth.roomId}`)
-    if(!roomExists){
+    const { roomId } = auth
+    const roomExists = await redis.exists(`meta:${roomId}`)
+    if (!roomExists) {
       throw new Error("Room not found");
     }
-    
-    
-    
-    
-  }, 
-  {
-    query: z.object({roomId: z.string()}),
-    body: z.object({
-      sender: z.string().max(50),
-      text: z.string().max(1000),
-    })
-  }
+
+    const message: Message = {
+      id: nanoid(),
+      sender,
+      text,
+      timestamp: Date.now(),
+      roomId,
+    }
+
+    //--> to history
+    await redis.rpush(`messages:${roomId}`, { ...message, token: auth.token })
+    await realtime.channel(roomId).emit("chat.message", message)
+
+    //expiry
+    const remaining = await redis.ttl(`meta:${roomId}`)
+
+    await redis.expire(`messages:${roomId}`, remaining)
+    await redis.expire(`history:${roomId}`, remaining)
+    await redis.expire(roomId, remaining)
+
+  },
+    {
+      query: z.object({ roomId: z.string() }),
+      body: z.object({
+        sender: z.string().max(50),
+        text: z.string().max(1000),
+      })
+    }
+  )
+  .get(
+    "/",
+    async ({ auth }) => {
+      const messages = await redis.lrange<Message>(`messages:${auth.roomId}`, 0, -1)
+
+      return {
+        messages: messages.map((m) => ({
+          ...m,
+          token: m.token === auth.token ? auth.token : undefined,
+        })),
+      }
+    },
+    { query: z.object({ roomId: z.string() }) }
   )
 
 

@@ -4,7 +4,7 @@ import { client } from '@/lib/client';
 import { useRealtime } from '@/lib/realtime-client';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
 const formatTimeLeft = (seconds: number) => {
@@ -16,7 +16,7 @@ const formatTimeLeft = (seconds: number) => {
 const Page = () => {
   const params = useParams()
   const roomId = params.roomId as string;
-
+  const router = useRouter()
   if (!roomId) throw new Error("Missing roomId");
 
   const { username } = useUsername()
@@ -41,20 +41,24 @@ const Page = () => {
       await client.messages.post({
         sender: username, text
       }, { query: { roomId } })
+      setInput("")
     },
   })
 
   useRealtime({
     channels: [roomId],
-    events:["chat.message","chat.destroy"],
-    onData:({event})=>{
-      if (event==="chat.message"){
+    events: ["chat.message", "chat.destroy"],
+    onData: ({ event }) => {
+      if (event === "chat.message") {
         refetch()
+      }
+      if (event === "chat.destroy") {
+        alert("This room has been destroyed.")
+        router.push("/?room_destroyed=true")
       }
     }
   })
-  
-  
+
   const copyLink = () => {
     const url = window.location.href;
     navigator.clipboard.writeText(url)

@@ -19,7 +19,7 @@ export default function NotFoundPage() {
         Looks like this page got destroyed in the chaos of the chat room. Don't worry, you can head back to the homepage and start a new conversation!
       </p>
 
-      <Link href="/" className="inline-flex items-center justify-center rounded-md bg-zinc-900 px-4 py-2 text-white hover:bg-zinc-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      <Link href="/" className="inline-flex items-center justify-center rounded-md bg-teal-900 px-4 py-2 text-white hover:bg-zinc-600 border-4 border-emerald-950 transition-colors font-bold"
       >
         Take me home
       </Link>

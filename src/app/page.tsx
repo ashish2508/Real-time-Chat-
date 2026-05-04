@@ -2,25 +2,25 @@
 import { useUsername } from "@/hooks/use-username";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter, useSearchParams } from "next/navigation";
-import { client } from "../lib/client";
 import { Suspense } from "react";
+import { client } from "../lib/client";
 
-export default function Page(){
+export default function Page() {
   return (
-  <Suspense>
-    <Lobby />
-  </Suspense>
+    <Suspense>
+      <Lobby />
+    </Suspense>
   )
 }
 
-  function Lobby() {
+function Lobby() {
   const { username } = useUsername()
   const router = useRouter();
-  
+
   const searchParams = useSearchParams();
   const wasRoomDestroyed = searchParams.get("room_destroyed") === "true";
-  const error=searchParams.get("error")
-  
+  const error = searchParams.get("error")
+
   const { mutate: createRoom, isPending } = useMutation({
     mutationFn: async () => {
       const res = await client.room.create.post();
@@ -40,7 +40,7 @@ export default function Page(){
             <p className="text-zinc-500 text-xs mt-1">All messages has been perma deleted.</p>
           </div>
         )}
-        {error ==="room_not_found"&& (
+        {error === "room_not_found" && (
           <div className="bg-red-950/60 border border-red-900 p-4 rounded-md text-center">
             <p className="text-red-500 text-sm font-bold">ROOM NOT FOUND.</p>
             <p className="text-zinc-500 text-xs mt-1">The room you are looking for does not exist.</p>

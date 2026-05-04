@@ -22,6 +22,14 @@ const hackMono = localFont({
 export const metadata: Metadata = {
   title: "Realtime chat",
   description: "a chat room that gets destroyed automitcally after 10 mins or by a button pressed by you",
+  icons: {
+    icon: [
+      { url: "/faviconx32.ico", sizes: "32x32", type: "image/x-icon" },
+      { url: "/faviconx64.ico", sizes: "64x64", type: "image/x-icon" },
+    ],
+    shortcut: "/faviconx32.ico",
+    apple: "/faviconx64.ico",
+  },
 };
 
 export default function RootLayout({

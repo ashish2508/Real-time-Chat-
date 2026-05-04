@@ -87,9 +87,22 @@ const Page = () => {
       <div className="flex-1 overflow-auto p-4 space-y-4 scrollbar-thin">
            {messages?.messages.length===0 &&(
             <div className="flex items-center justify-center h-full">
-              <p className="text-zinc-500 text-5xl drop-shadow drop-shadow-emerald-500/70  font-mono">Keep Going</p>
+              <p className="text-zinc-500 text-5xl text-shadow-lg/30 text-shadow-emerald-500/70  font-mono">Keep Going</p>
             </div>
-           )}   
+           )}
+            {messages?.messages.map((msg)=>(
+            <div className="flex flex-col items-start" key={msg.id}>
+              <div className="max-w-[80%] group">
+                <div className="flex items-baseline gap-4 mb-1">
+                  <span className={`text-xs font-bold ${msg.sender===username?'text-emerald-500':'text-cyan-700'}`}>
+                    {msg.sender === username ? "~> YOU" : msg.sender}
+                  </span>
+                  
+                  <span className="text-[10px] text-zinc-600">{msg.timestamp}</span>
+                </div>
+              </div>
+            </div>
+           ))}
       </div>
       <div className="p-4 border-t border-zinc-800 bg-zinc-900/30">
         <div className="flex gap-4">

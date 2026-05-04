@@ -1,7 +1,7 @@
 "use client"
 import { useUsername } from '@/hooks/use-username';
 import { client } from '@/lib/client';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 
@@ -25,6 +25,15 @@ const Page = () => {
   const [copyStatus, setCopyStatus] = useState("Copy");
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
 
+  const { data: messages } = useQuery({
+    queryKey: ["messages", roomId],
+    queryFn: async () => {
+      const res = await client.messages.get({
+        query: { roomId }
+      })
+      return res.data
+    },
+  })
   const { mutate: sendMessage, isPending } = useMutation({
     mutationFn: async ({ text }: { text: string }) => {
       await client.messages.post({
@@ -91,8 +100,10 @@ const Page = () => {
                 }
               }}
               className={`w-full bg-black text-zinc-100 placeholder:text-zinc-700 
-placeholder:p-6 border border-zinc-800 focus:outline-none py-4 
-transition-colors pl-8 focus:border-zinc-700 pr-8 text-sm`} />
+              placeholder:p-6 border border-zinc-800 
+              focus:outline-none py-4 
+              transition-colors pl-8 focus:border-zinc-700
+              pr-8 text-sm`} />
           </div>
           <button
             onClick={() => {

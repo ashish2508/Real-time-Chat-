@@ -87,6 +87,10 @@ const Page = () => {
     }
   })
 
+  const {mutate: deleteRoom} = useMutation({
+    mutationFn: async () => {
+       await client.room.delete(null,{query:{roomId}})
+  } })
   const copyLink = () => {
     const url = window.location.href;
     navigator.clipboard.writeText(url)
@@ -121,7 +125,9 @@ const Page = () => {
             </span>
           </div>
         </div>
-        <button className="text-xs bg-zinc-800 hover:bg-red-600 px-3 py-1.5 rounded text-zinc-400 hover:text-white font-bold transition-all group flex items-center gap-2 disabled:opacity-50">
+        <button 
+        onClick={()=>deleteRoom()}
+        className="text-xs bg-zinc-800 hover:bg-red-600 px-3 py-1.5 rounded text-zinc-400 hover:text-white font-bold transition-all group flex items-center gap-2 disabled:opacity-50">
           <span className="gorup-hover:animate-pulse">
             🪦
           </span>

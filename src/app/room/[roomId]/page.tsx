@@ -83,8 +83,13 @@ const Page = () => {
           Delete Room
         </button>
       </header>
+      {/* messages part */}
       <div className="flex-1 overflow-auto p-4 space-y-4 scrollbar-thin">
-
+           {messages?.messages.length===0 &&(
+            <div className="flex items-center justify-center h-full">
+              <p className="text-zinc-500 text-5xl drop-shadow drop-shadow-emerald-500/70  font-mono">Keep Going</p>
+            </div>
+           )}   
       </div>
       <div className="p-4 border-t border-zinc-800 bg-zinc-900/30">
         <div className="flex gap-4">

@@ -1,6 +1,7 @@
 "use client"
 import { useUsername } from '@/hooks/use-username';
 import { client } from '@/lib/client';
+import { useRealtime } from '@/lib/realtime-client';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useParams } from 'next/navigation';
@@ -26,7 +27,7 @@ const Page = () => {
   const [copyStatus, setCopyStatus] = useState("Copy");
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
 
-  const { data: messages } = useQuery({
+  const { data: messages, refetch } = useQuery({
     queryKey: ["messages", roomId],
     queryFn: async () => {
       const res = await client.messages.get({
@@ -43,6 +44,17 @@ const Page = () => {
     },
   })
 
+  useRealtime({
+    channels: [roomId],
+    events:["chat.message","chat.destroy"],
+    onData:({event})=>{
+      if (event==="chat.message"){
+        refetch()
+      }
+    }
+  })
+  
+  
   const copyLink = () => {
     const url = window.location.href;
     navigator.clipboard.writeText(url)

@@ -5,7 +5,7 @@ import { useRealtime } from '@/lib/realtime-client';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { format } from 'date-fns';
 import { useParams, useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const formatTimeLeft = (seconds: number) => {
   const mins = Math.floor(seconds / 60);
@@ -25,7 +25,35 @@ const Page = () => {
   const inputRef = useRef<HTMLInputElement | null>(null)
 
   const [copyStatus, setCopyStatus] = useState("Copy");
+  const { data: ttlData } = useQuery({
+    queryKey: ["ttl", roomId],
+    queryFn: async () => {
+      const res = await client.room.ttl.get({ query: { roomId } })
+      return res.data
+    },
+  })
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (ttlData?.ttl !== undefined) {
+      setTimeLeft(ttlData.ttl)
+    }
+  }, [ttlData])
+
+  useEffect(() => {
+    if (timeLeft === null) return
+
+    if (timeLeft <= 0) {
+      router.push("/?room_destroyed=true")
+      return
+    }
+
+    const interval = setInterval(() => {
+      setTimeLeft(prev => (prev !== null ? prev - 1 : null))
+    }, 1000)
+
+    return () => clearInterval(interval)
+  }, [timeLeft, router])
+  
 
   const { data: messages, refetch } = useQuery({
     queryKey: ["messages", roomId],

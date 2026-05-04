@@ -31,10 +31,16 @@ export default function Home() {
             <p className="text-zinc-500 text-xs mt-1">All messages has been perma deleted.</p>
           </div>
         )}
-        {error ==="room-not-found"&& (
+        {error ==="room_not_found"&& (
           <div className="bg-red-950/60 border border-red-900 p-4 rounded-md text-center">
             <p className="text-red-500 text-sm font-bold">ROOM NOT FOUND.</p>
             <p className="text-zinc-500 text-xs mt-1">The room you are looking for does not exist.</p>
+          </div>
+        )}
+        {error === "room_full" && (
+          <div className="bg-red-950/60 border border-red-900 p-4 rounded-md text-center">
+            <p className="text-red-500 text-sm font-bold">ROOM FULL.</p>
+            <p className="text-zinc-500 text-xs mt-1">Room Already At Maximum Capacity.</p>
           </div>
         )}
         <div className="text-center space-y-2 ">

@@ -69,17 +69,16 @@ const messages = new Elysia({ prefix: "/messages" })
       timestamp: Date.now(),
       roomId,
     }
-
-    //--> to history
     await redis.rpush(`messages:${roomId}`, { ...message, token: auth.token })
     await realtime.channel(roomId).emit("chat.message", message)
 
-    //expiry
     const remaining = await redis.ttl(`meta:${roomId}`)
 
-    await redis.expire(`messages:${roomId}`, remaining)
-    await redis.expire(`history:${roomId}`, remaining)
-    await redis.expire(roomId, remaining)
+    await Promise.all([
+      redis.expire(`messages:${roomId}`, remaining),
+      redis.expire(`history:${roomId}`, remaining),
+      redis.expire(roomId, remaining),
+    ])
 
   },
     {

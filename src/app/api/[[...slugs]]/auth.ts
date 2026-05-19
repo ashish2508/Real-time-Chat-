@@ -14,7 +14,7 @@ export const authMiddleware = new Elysia({
   .error({ AuthError })
   .onError(({ code, set }) => {
     if (code === "AuthError") {
-      set.status = 401//unauthorized
+      set.status = 401
       return { error: "Unauthorized" }
     }
   })

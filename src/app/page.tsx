@@ -21,13 +21,16 @@ function Lobby() {
   const wasRoomDestroyed = searchParams.get("room_destroyed") === "true";
   const error = searchParams.get("error")
 
-  const { mutate: createRoom, isPending } = useMutation({
+  const { mutate: createRoom, isPending, isError } = useMutation({
     mutationFn: async () => {
       const res = await client.room.create.post();
 
       if (res.status === 200) {
         router.push(`/room/${res.data?.roomId}`);
+        return;
       }
+
+      throw new Error("The room service is temporarily unavailable");
     },
   });
 
@@ -58,6 +61,11 @@ function Lobby() {
         </div>
         <div className="border border-zinc-800 bg-zinc-900/50 p-6 backdrop-blur-md">
           <div className="space-y-5">
+            {isError && (
+              <p className="text-center text-sm text-red-500">
+                Room service is unavailable. Check the Redis connection.
+              </p>
+            )}
             <div className="space-y-2">
               <label className="flex items-center text-zinc-500"> Your UserName
               </label>

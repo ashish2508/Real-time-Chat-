@@ -105,7 +105,16 @@ const messages = new Elysia({ prefix: "/messages" })
   )
 
 
-const app = new Elysia({ prefix: "/api" }).use(rooms).use(messages)
+const app = new Elysia({ prefix: "/api" })
+  .onError(({ error, set }) => {
+    if (error instanceof TypeError && error.message === "fetch failed") {
+      console.error("API request failed", error)
+      set.status = 503
+      return { error: "The room service is temporarily unavailable" }
+    }
+  })
+  .use(rooms)
+  .use(messages)
 
 export const GET = app.fetch;
 export const POST = app.fetch;

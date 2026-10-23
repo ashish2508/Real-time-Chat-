@@ -1,3 +1,14 @@
+
+## Environment
+
+Room creation requires a reachable Upstash Redis database. Set these variables in `.env.local` for development and in the deployment environment:
+
+```bash
+UPSTASH_REDIS_REST_URL=https://your-database.upstash.io
+UPSTASH_REDIS_REST_TOKEN=your-rest-token
+```
+
+The URL and token must come from the same active Upstash database. If the database was deleted or suspended, create or restore it and replace both values.
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
